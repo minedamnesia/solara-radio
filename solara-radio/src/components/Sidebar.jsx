@@ -3,35 +3,27 @@ import TimeAndDateWidget from '../components/TimeAndDateWidget';
 import BuyMeCoffeeWidget from '../components/BuyMeCoffeeWidget';
 import PskreporterWidget from '../components/PskreporterWidget';
 import MUFMapWidget from '../components/MUFMapWidget';
-import SatellitePassWidget from '../components/SatellitePassWidget';
-import MorseCodePracticeWidget from '../components/MorseCodePracticeWidget';
-import { GeolocationToggle } from '../components/GeolocationToggle';
+import SolaraDocsWidget from '../components/SolaraDocsWidget';
 
 export default function Sidebar() {
   return (
-    <aside className="w-full md:w-64 p-4 text-coffee">
-      <div className="sidebar-widget">
-        <GeolocationToggle />
-      </div>
-      <div className="sidebar-widget">
+    <aside className="solara-utility-sidebar">
+      <div className="solara-utility-sidebar__item">
         <TimeAndDateWidget />
       </div>
-      <div className="sidebar-widget">
+      <div className="solara-utility-sidebar__item">
         <MaidenheadWidget />
       </div>
-      <div className="sidebar-widget">
+      <div className="solara-utility-sidebar__item">
         <MUFMapWidget />
       </div>
-      <div className="sidebar-widget">
+      <div className="solara-utility-sidebar__item">
         <PskreporterWidget />
       </div>
-      <div className="sidebar-widget">
-          <SatellitePassWidget />
+      <div className="solara-utility-sidebar__item">
+        <SolaraDocsWidget />
       </div>
-      <div className="sidebar-widget">
-          <MorseCodePracticeWidget />
-      </div>
-      <div className="sidebar-widget">
+      <div className="solara-utility-sidebar__item">
         <BuyMeCoffeeWidget />
       </div>
     </aside>

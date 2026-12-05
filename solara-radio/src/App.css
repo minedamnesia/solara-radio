@@ -1,40 +1,298 @@
-.App {
-  text-align: center;
+/* Solara Radio v2: reusable spatial layout primitives.
+   These classes are opt-in until App.js and Home.jsx are refactored. */
+.App { min-height: 100vh; color: var(--solara-text); }
+
+.solara-shell { width: min(100% - 2rem, 1600px); margin-inline: auto; }
+.solara-topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 1rem; padding: .85rem 0;
+  border-bottom: 1px solid var(--solara-border);
+}
+.solara-brand { font: 700 clamp(1.35rem, 2vw, 2rem)/1.1 Georgia, 'Times New Roman', serif; color: var(--solara-copper); }
+.solara-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; }
+.solara-nav a { color: var(--solara-text); text-decoration: none; font-size: .9rem; }
+.solara-nav a:hover, .solara-nav a[aria-current="page"] { color: var(--solara-sand); }
+
+/* Full-bleed banner: never share its row with a persistent side rail. */
+.solara-hero {
+  position: relative; isolation: isolate; display: flex; align-items: center;
+  min-height: clamp(300px, 31vw, 490px);
+  overflow: hidden; border-radius: var(--solara-radius);
+  background-color: var(--solara-midnight);
+  background-position: center; background-size: cover;
+}
+.solara-hero::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg, rgba(11,29,41,.94) 0%, rgba(11,29,41,.64) 34%, transparent 70%);
+}
+.solara-hero__content { width: min(100%, 660px); padding: clamp(1.25rem, 4vw, 4rem); }
+.solara-hero__title { margin: 0 0 .75rem; font: 600 clamp(2.5rem, 5.5vw, 5.5rem)/1.02 Georgia, 'Times New Roman', serif; color: var(--solara-sand); }
+.solara-hero__subtitle { max-width: 50ch; color: var(--solara-text); line-height: 1.55; }
+
+/* Deliberate two-column instrument clusters, rather than arbitrary card spans. */
+.solara-dashboard { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(.85rem, 1.5vw, 1.4rem); margin-block: 1.25rem 2rem; align-items: start; }
+.solara-dashboard > * { min-width: 0; }
+.solara-panel--wide { grid-column: 1 / -1; }
+.solara-panel--expandable { min-height: 0; }
+.solara-panel--expandable[open] { grid-column: 1 / -1; }
+.solara-panel__header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.solara-panel__body { min-width: 0; }
+.solara-panel__body[hidden] { display: none; }
+.solara-panel__summary { cursor: pointer; color: var(--solara-sand); font-weight: 600; }
+
+.solara-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
+.solara-metric { padding: 1rem; border: 1px solid var(--solara-border); border-radius: 12px; background: rgba(11,29,41,.55); }
+.solara-metric__label { color: var(--solara-muted); font-size: .78rem; }
+.solara-metric__value { display: block; margin-top: .35rem; color: var(--solara-sand); font-size: clamp(1.5rem, 2.4vw, 2.4rem); font-weight: 650; font-variant-numeric: tabular-nums; }
+.solara-condition--good { color: var(--solara-sage); }
+.solara-condition--caution { color: var(--solara-sand); }
+.solara-condition--poor { color: #FF9284; }
+
+.solara-pota-layout { display: grid; grid-template-columns: minmax(250px, .85fr) minmax(0, 1.15fr); gap: 1rem; }
+.solara-map { min-width: 0; min-height: 320px; overflow: hidden; border-radius: 12px; background: rgba(36,102,109,.2); }
+.solara-profile-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, .75fr); gap: 1rem; align-items: center; }
+.solara-qsl-card { display: block; width: 100%; height: auto; border-radius: 10px; }
+.solara-resources { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; font-size: .85rem; }
+.solara-resources a { color: var(--solara-muted); }
+.solara-resources a:hover { color: var(--solara-sand); }
+.solara-resource-drawer { border-top: 1px solid var(--solara-border); padding: 1rem 0; }
+
+.solara-button-primary { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .7rem 1.15rem; border: 0; border-radius: 9px; background: var(--solara-copper); color: var(--solara-midnight); font-weight: 700; text-decoration: none; }
+.solara-button-primary:hover { background: var(--solara-sand); color: var(--solara-midnight); }
+.solara-button-secondary { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .65rem 1.1rem; border: 1px solid var(--solara-sage); border-radius: 9px; background: transparent; color: var(--solara-text); text-decoration: none; }
+.solara-button-secondary:hover { background: rgba(163,182,141,.12); color: var(--solara-sand); }
+
+@media (max-width: 1000px) {
+  .solara-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .solara-pota-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .solara-shell { width: min(100% - 1rem, 1600px); }
+  .solara-dashboard { grid-template-columns: 1fr; }
+  .solara-panel--wide, .solara-panel--expandable[open] { grid-column: auto; }
+  .solara-profile-layout { grid-template-columns: 1fr; }
+  .solara-hero { min-height: 360px; background-position: 65% center; }
+  .solara-hero::before { background: linear-gradient(90deg, rgba(11,29,41,.9), rgba(11,29,41,.3)); }
+  .solara-hero__content { padding: 1.25rem; }
+  .solara-hero__title { font-size: clamp(2.3rem, 10vw, 3.5rem); }
 }
 
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
+
+/* Home page composition: calm, consistent two-column clusters */
+.solara-app { min-height: 100vh; background: var(--solara-midnight); color: var(--solara-text); }
+.solara-home { width: min(100% - 2rem, 1600px); margin: 0 auto; }
+.solara-home .solara-hero { margin-top: 1rem; background-position: center; }
+.solara-hero-actions { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: 1.35rem; }
+.solara-eyebrow { text-transform: uppercase; letter-spacing: .17em; font-size: .7rem; color: var(--solara-sand); font-weight: 700; }
+.solara-surface { min-width: 0; padding: clamp(1rem, 2vw, 1.5rem); border: 1px solid var(--solara-border); border-radius: var(--solara-radius); background: var(--solara-gunmetal); }
+.solara-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.solara-section-heading h2, .solara-atlas h2 { margin: 0; color: var(--solara-sand); font: 600 clamp(1.3rem, 2vw, 1.8rem)/1.2 Georgia, serif; }
+.solara-expand-toggle { border: 1px solid var(--solara-border); background: transparent; color: var(--solara-sand); border-radius: .5rem; padding: .4rem .65rem; cursor: pointer; white-space: nowrap; }
+.solara-expand-toggle:hover { background: rgba(242,199,157,.1); }
+.solara-full-row { grid-column: 1 / -1; min-width: 0; }
+.solara-solar-cluster { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: 1rem; }
+.solara-solar-cluster > * { min-width: 0; }
+.solara-atlas { background: linear-gradient(135deg, var(--solara-gunmetal), var(--solara-midnight)); display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
+.solara-atlas p { margin: 0; line-height: 1.5; }
+.solara-atlas a { margin-top: auto; }
+.solara-muted { color: var(--solara-muted); font-size: .9rem; }
+.solara-home .solara-widget { min-height: 0; max-height: none; height: auto; }
+.solara-about .solara-widget { padding: 0; background: transparent; box-shadow: none; }
+.solara-about .solara-widget img { max-height: 270px; object-fit: contain; }
+.solara-home .sidebar-widget { margin: 0; }
+#other-utilities aside { width: 100%; max-width: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+#other-utilities .sidebar-widget { min-width: 0; }
+@media (max-width: 1050px) { .solara-solar-cluster { grid-template-columns: 1fr; } }
+@media (max-width: 720px) {
+ .solara-home { width: min(100% - 1rem, 1600px); }
+ .solara-home .solara-hero { background-position: 65% center; }
+ .solara-section-heading { align-items: flex-start; }
+ .solara-dashboard { grid-template-columns: 1fr; }
+ .solara-full-row { grid-column: auto; }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
+
+/* Phase 3C: dashboard composition. Keep component-specific styling intact. */
+.solara-home { width: min(100% - 2rem, 1700px); }
+.solara-home .solara-hero { min-height: clamp(260px, 26vw, 380px); margin-top: .6rem; }
+.solara-home .solara-hero__content { width: min(55%, 720px); padding: clamp(1.1rem, 3vw, 3rem); }
+.solara-home .solara-hero__title { font-size: clamp(2.3rem, 4.4vw, 4.9rem); max-width: 14ch; }
+.solara-dashboard--command {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(.65rem, 1vw, 1rem); align-items: start; margin-top: .75rem;
+}
+.solara-dashboard--command > * { min-width: 0; grid-column: auto; }
+.solara-area-solar { grid-column: 1 / span 6 !important; }
+.solara-area-atlas { grid-column: 7 / -1 !important; }
+.solara-area-pota { grid-column: 1 / -1 !important; }
+.solara-area-playlists { grid-column: 1 / span 6 !important; }
+.solara-area-satellite { grid-column: 7 / span 3 !important; }
+.solara-area-morse { grid-column: 10 / -1 !important; }
+.solara-area-about { grid-column: 1 / span 5 !important; }
+.solara-area-projects { grid-column: 6 / -1 !important; }
+.solara-area-resources, .solara-area-utilities { grid-column: 1 / -1 !important; }
+.solara-dashboard--command .solara-surface { padding: clamp(.85rem, 1.35vw, 1.25rem); }
+.solara-dashboard--command .solara-section-heading { margin-bottom: .65rem; }
+.solara-dashboard--command .solara-section-heading h2 { font-size: clamp(1.1rem, 1.6vw, 1.5rem); }
+.solara-dashboard--command .solara-solar-cluster { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: .7rem; }
+.solara-dashboard--command .solara-expand-toggle { font-size: .8rem; }
+.solara-dashboard--command .solara-atlas { gap: .65rem; }
+.solara-dashboard--command .solara-area-playlists iframe { max-width: 100%; }
+.solara-dashboard--command .solara-area-pota .solara-surface { box-shadow: none; }
+.solara-dashboard--command .solara-area-satellite,
+.solara-dashboard--command .solara-area-morse { min-height: 110px; }
+.solara-dashboard--command .solara-area-projects > section { height: 100%; }
+@media (max-width: 1200px) {
+ .solara-area-solar, .solara-area-atlas, .solara-area-playlists, .solara-area-about, .solara-area-projects { grid-column: span 6 !important; }
+ .solara-area-satellite, .solara-area-morse { grid-column: span 6 !important; }
+ .solara-dashboard--command .solara-solar-cluster { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+ .solara-dashboard--command { grid-template-columns: minmax(0, 1fr); }
+ .solara-dashboard--command > * { grid-column: 1 / -1 !important; }
+ .solara-home .solara-hero { min-height: 340px; background-position: 62% center; }
+ .solara-home .solara-hero__content { width: min(100%, 530px); }
+ .solara-home .solara-hero__title { font-size: clamp(2.1rem, 9vw, 3.5rem); }
 }
 
-.App-header {
-  background-color: #282c34;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
+/* POTA field console: scoped to avoid changing the other dashboard panels */
+.pota-console { color: #F2C79D; background: #0C2F34; border: 1px solid #24666D; border-radius: 14px; padding: clamp(.8rem, 1.4vw, 1.25rem); }
+.pota-console-header { display:flex; justify-content:space-between; gap:1rem; align-items:start; margin-bottom: .8rem; }
+.pota-console-header h3 { color:#F2C79D; font: 600 clamp(1.2rem,2vw,1.65rem) Georgia,serif; margin:.1rem 0 .3rem; }
+.pota-console-header p { margin:0; color:#D3DFD9; font-size:.85rem; }
+.pota-console-header .pota-kicker { color:#A3B68D; text-transform:uppercase; letter-spacing:.13em; font-size:.65rem; }
+.pota-link { display:inline-flex; align-items:center; gap:.4rem; color:#F2C79D; background:transparent; border:0; text-decoration:underline; cursor:pointer; font-size:.8rem; white-space:nowrap; }
+.pota-view-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; padding:3px; background:#09262D; border-radius:9px; margin-bottom:.85rem; }
+.pota-view-tabs button { color:#F2C79D; background:#174248; border:0; padding:.7rem .5rem; border-radius:6px; cursor:pointer; font-weight:600; }
+.pota-view-tabs button.active { color:#0B1D29; background:#EC935E; }
+.pota-view-tabs button:focus-visible, .pota-console button:focus-visible, .pota-console input:focus-visible, .pota-console select:focus-visible { outline:2px solid #F2C79D; outline-offset:2px; }
+.pota-console-grid { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:.85rem; }
+.pota-console-controls, .pota-map-column { min-width:0; }
+.pota-console-controls { display:flex; flex-direction:column; gap:.55rem; }
+.pota-console-controls label { font-size:.8rem; color:#F2C79D; }
+.pota-console-controls select, .pota-search { background:#0B1D29; border:1px solid #24666D; border-radius:8px; color:#F2C79D; padding:.7rem; width:100%; }
+.pota-search { display:flex; align-items:center; gap:.6rem; }
+.pota-search input { border:0; outline:0; min-width:0; flex:1; background:transparent; color:#F2C79D; }
+.pota-search input::placeholder { color:#A3B68D; }
+.pota-primary { display:flex; justify-content:center; align-items:center; gap:.5rem; background:#EC935E; color:#0B1D29; border:0; border-radius:8px; padding:.75rem; font-weight:700; cursor:pointer; }
+.pota-row { display:flex; justify-content:space-between; align-items:center; }
+.pota-status { color:#A3B68D; font-size:.76rem; margin:.15rem 0; }
+.pota-alert { background:#493127; border:1px solid #EC935E; border-radius:7px; padding:.6rem; color:#FFE1C6; font-size:.8rem; }
+.pota-alert a { color:#F2C79D; text-decoration:underline; }
+.pota-result-list { display:flex; flex-direction:column; gap:3px; max-height:320px; overflow:auto; }
+.pota-result { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:.2rem .5rem; background:#10363B; border:1px solid #24666D66; border-radius:6px; padding:.55rem .7rem; text-align:left; color:#F2C79D; cursor:pointer; font-size:.8rem; }
+.pota-result:hover { border-color:#EC935E; background:#19454B; }
+.pota-result span, .pota-result small { color:#B7C9BE; }
+.pota-map-frame { border:1px solid #24666D; border-radius:10px; overflow:hidden; background:#0B1D29; }
+.pota-leaflet-map { height:350px; width:100%; z-index:0; }
+.pota-map-legend { display:flex; gap:1rem; flex-wrap:wrap; padding:.5rem .7rem; background:#0B1D29; color:#A3B68D; font-size:.72rem; }
+.pota-map-legend span:last-child { color:#EC935E; }
+.pota-selected { display:flex; flex-wrap:wrap; gap:.35rem .8rem; align-items:center; padding:.7rem .3rem; color:#B7C9BE; font-size:.8rem; }
+.pota-selected strong { color:#F2C79D; }
+.pota-selected a { color:#EC935E; text-decoration:underline; }
+@media(max-width:800px) { .pota-console-grid { grid-template-columns:1fr; } .pota-console-header { flex-wrap:wrap; } .pota-leaflet-map { height:300px; } }
+
+/* Phase 3E: satellite + Morse instruments */
+.solara-instrument { display:flex; flex-direction:column; gap:.8rem; min-width:0; color:#F2C79D; font-size:.9rem; }
+.solara-instrument__intro p { color:#B7C9BE; margin:.25rem 0 0; line-height:1.5; }
+.solara-instrument__eyebrow { color:#A3B68D; text-transform:uppercase; letter-spacing:.15em; font-size:.7rem; font-weight:700; }
+.solara-instrument label { display:flex; flex-direction:column; gap:.3rem; min-width:0; color:#D8E0D6; }
+.solara-instrument label strong { color:#F2C79D; }
+.solara-instrument input:not([type=range]), .solara-instrument select { width:100%; min-width:0; padding:.65rem; border:1px solid #24666D; border-radius:8px; background:#0B1D29; color:#F2C79D; }
+.solara-instrument input[type=range] { width:100%; accent-color:#EC935E; }
+.solara-instrument__fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem; }
+.solara-instrument__switch, .solara-instrument__actions { display:flex; flex-wrap:wrap; gap:.5rem; }
+.solara-instrument button { padding:.6rem .8rem; border:1px solid #24666D; border-radius:8px; background:#174248; color:#F2C79D; cursor:pointer; }
+.solara-instrument button:hover, .solara-instrument button.active { background:#EC935E; color:#0B1D29; }
+.solara-instrument button:disabled { opacity:.5; cursor:not-allowed; }
+.solara-instrument button:focus-visible, .solara-instrument input:focus-visible, .solara-instrument select:focus-visible { outline:2px solid #EC935E; outline-offset:2px; }
+.solara-instrument__toolbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.5rem; font-size:.78rem; color:#A3B68D; }
+.solara-instrument__next { background:#10363B; border:1px solid #24666D; padding:1rem; border-radius:10px; display:flex; flex-direction:column; gap:.25rem; }
+.solara-instrument__next strong { color:#EC935E; font-size:1.3rem; }
+.solara-instrument__next small, .solara-instrument__hint { color:#A3B68D; font-size:.77rem; line-height:1.45; }
+.solara-instrument__pass-list { max-height:280px; overflow:auto; display:flex; flex-direction:column; gap:.4rem; }
+.solara-instrument__pass { background:#10363B; border:1px solid #24666D; border-radius:8px; padding:.7rem; display:flex; flex-direction:column; gap:.2rem; }
+.solara-instrument__pass span, .solara-instrument__pass small { color:#B7C9BE; }
+.solara-instrument__error { border:1px solid #EC935E; padding:.6rem; border-radius:8px; color:#FFD3B7; }
+.solara-instrument__empty { padding:1.5rem; border:1px dashed #24666D; border-radius:10px; text-align:center; color:#A3B68D; }
+.solara-instrument__code { background:#0B1D29; color:#EC935E; font:1rem/1.8 monospace; overflow-wrap:anywhere; border-radius:8px; padding:.8rem; }
+.solara-instrument__divider { border-top:1px solid #24666D; margin:.25rem 0; }
+.solara-instrument h3 { font:600 1.15rem Georgia,serif; margin:0; color:#F2C79D; }
+.solara-instrument__feedback { background:#10363B; padding:.7rem; border-radius:8px; }
+@media(max-width:600px) { .solara-instrument__fields { grid-template-columns:1fr; } }
+
+
+/* Phase 3F: restore Phase 3D layout after Phase 3E styles */
+/* Phase 3D: keep playlists and compact radio tools in the SAME grid row.
+   This wrapper prevents CSS Grid auto-placement from reserving a blank half-row. */
+.solara-dashboard--command > .solara-entertainment-row {
+  grid-column: 1 / -1 !important;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(.65rem, 1vw, 1rem);
+  align-items: start;
+  min-width: 0;
+}
+.solara-entertainment-row > * { min-width: 0; grid-column: auto !important; }
+.solara-entertainment-row > .solara-area-playlists { grid-column: 1 !important; grid-row: 1; }
+.solara-entertainment-row > .solara-area-satellite { grid-column: 2 !important; grid-row: 1; }
+.solara-entertainment-row > .solara-area-morse { grid-column: 3 !important; grid-row: 1; }
+@media (max-width: 1200px) {
+  .solara-dashboard--command > .solara-entertainment-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .solara-entertainment-row > .solara-area-playlists { grid-column: 1 / -1 !important; grid-row: 1; }
+  .solara-entertainment-row > .solara-area-satellite { grid-column: 1 !important; grid-row: 2; }
+  .solara-entertainment-row > .solara-area-morse { grid-column: 2 !important; grid-row: 2; }
+}
+@media (max-width: 760px) {
+  .solara-dashboard--command > .solara-entertainment-row { grid-template-columns: minmax(0, 1fr); }
+  .solara-entertainment-row > .solara-area-playlists { grid-column: 1 !important; grid-row: 1; }
+  .solara-entertainment-row > .solara-area-satellite { grid-column: 1 !important; grid-row: 2; }
+  .solara-entertainment-row > .solara-area-morse { grid-column: 1 !important; grid-row: 3; }
 }
 
-.App-link {
-  color: #61dafb;
+/* Phase 4: coordinated homepage composition; do not replace earlier grid rules. */
+.solara-site-header{position:relative;z-index:30;background:#071c26;border-bottom:1px solid #24666d;color:#f2c79d}
+.solara-header-inner{max-width:1700px;margin:auto;display:flex;align-items:center;gap:clamp(.7rem,1.5vw,1.6rem);padding:.75rem clamp(1rem,2vw,2rem)}
+.solara-header-brand{display:flex;align-items:center;gap:.75rem;color:#ec935e;text-decoration:none;flex-shrink:0}
+.solara-header-brand span{display:flex;flex-direction:column}.solara-header-brand strong{font:600 clamp(1.3rem,2vw,2rem) Georgia,serif}.solara-header-brand small{font-size:.65rem;color:#d0d7cd;max-width:240px}
+.solara-header-nav{display:flex;align-items:center;justify-content:center;flex:1;gap:clamp(.45rem,1.2vw,1.4rem);flex-wrap:wrap}
+.solara-header-nav a,.solara-header-actions a{color:#f2c79d;text-decoration:none;font-size:.8rem;white-space:nowrap}.solara-header-nav a:hover,.solara-header-actions a:hover{color:#ec935e}
+.solara-header-actions{display:flex;align-items:center;gap:.7rem}.solara-header-actions .solara-atlas-link{padding:.7rem .8rem;border-radius:7px;background:#a3b68d;color:#0b1d29;font-weight:700}
+.solara-menu-button{display:none;border:1px solid #24666d;border-radius:6px;padding:.5rem;color:#f2c79d;background:transparent}
+.solara-tools-page{width:min(100% - 2rem,1400px);margin:2rem auto;color:#f2c79d}.solara-tools-page h1{font:600 clamp(2rem,4vw,3.5rem) Georgia,serif}.solara-tools-page__grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:1rem;margin-top:1.5rem}.solara-tools-page__grid aside{width:100%;max-width:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}.solara-tools-page__grid .sidebar-widget{min-width:0}
+.solara-dashboard--command>.solara-tools-cta{grid-column:1/-1!important;display:flex;justify-content:space-between;align-items:center;gap:1.5rem}.solara-tools-cta h2{font:600 1.5rem Georgia,serif;color:#f2c79d}.solara-tools-cta p{color:#b7c9be}.solara-tools-cta a{white-space:nowrap}
+.giddy-featured{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55rem;margin:.8rem 0}.giddy-featured__card{display:flex;flex-direction:column;text-align:left;min-width:0;overflow:hidden;padding:0;border:1px solid #24666d;border-radius:9px;background:#0b1d29;color:#f2c79d;cursor:pointer}.giddy-featured__art{height:clamp(80px,10vw,145px);width:100%;display:grid;place-items:center;font-size:3.5rem;color:#f2c79d;background:radial-gradient(circle at 65% 35%,#ec935e 0%,#24666d 32%,#0b1d29 75%)}.giddy-featured__card--2 .giddy-featured__art{background:radial-gradient(ellipse at 45% 55%,#a3b68d,#24666d 30%,#0b1d29 75%)}.giddy-featured__card--3 .giddy-featured__art{background:linear-gradient(135deg,#0b1d29,#24666d 55%,#ec935e)}.giddy-featured__card--4 .giddy-featured__art{background:radial-gradient(circle at 70% 25%,#f2c79d,#24666d 25%,#0b1d29 70%)}.giddy-featured__card strong{font-size:.78rem;padding:.5rem .5rem 0}.giddy-featured__card small{font-size:.65rem;color:#a3b68d;padding:.2rem .5rem .65rem}.giddy-featured__card:hover{border-color:#ec935e}.giddy-player__browse{display:block;width:100%;padding:.7rem;border:1px solid #a3b68d;border-radius:8px;background:#174248;color:#f2c79d;cursor:pointer}.giddy-player__expanded{margin-top:1rem}.giddy-player__header{margin-bottom:.6rem}.giddy-player__header h3{font-size:1.1rem}.giddy-player__header p{font-size:.75rem}
+.solara-projects-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}.solara-project-card{min-width:0;border:1px solid #24666d;border-radius:10px;background:#10363b;overflow:hidden}.solara-project-card__art{height:90px;display:grid;place-items:center;font-size:3rem;color:#f2c79d;background:radial-gradient(circle,#24666d,#0b1d29)}.solara-project-card--2 .solara-project-card__art{background:repeating-linear-gradient(135deg,#0b1d29,#0b1d29 15px,#174248 17px,#174248 19px)}.solara-project-card--3 .solara-project-card__art{background:radial-gradient(circle,#ec935e 0%,#24666d 15%,#0b1d29 65%)}.solara-project-card__body{padding:.7rem}.solara-project-card h3{font:600 1rem Georgia,serif;color:#f2c79d;margin:0 0 .4rem}.solara-project-card p{font-size:.8rem;color:#b7c9be;line-height:1.45}.solara-project-card summary{font-size:.75rem;color:#ec935e;cursor:pointer}.solara-project-card details p{margin-top:.5rem}
+.solara-about-widget>img{width:100%;max-height:260px;object-fit:contain}.solara-about-widget .widget-heading{font:600 1.7rem Georgia,serif;color:#f2c79d}
+@media(max-width:1300px){.solara-header-inner{flex-wrap:wrap}.solara-header-nav{order:3;flex-basis:100%}.solara-header-actions{margin-left:auto}}
+@media(max-width:850px){.solara-menu-button{display:inline-flex;margin-left:auto}.solara-header-nav{display:none;order:4;flex-basis:100%;flex-direction:column;align-items:stretch}.solara-header-nav.is-open{display:flex}.solara-header-nav a{padding:.45rem}.solara-header-actions{margin-left:0}.solara-tools-page__grid{grid-template-columns:1fr}.solara-dashboard--command>.solara-tools-cta{flex-direction:column;align-items:flex-start}}
+@media(max-width:650px){.giddy-featured{grid-template-columns:repeat(2,minmax(0,1fr))}.solara-projects-grid{grid-template-columns:1fr}.solara-header-brand small{display:none}.solara-header-actions .solara-atlas-link{padding:.5rem;font-size:.7rem}}
+
+/* Radio Atlas preview card: scoped additions, no dashboard grid changes. */
+.solara-dashboard--command .solara-atlas { align-items:stretch; }
+.solara-atlas__preview { display:block; position:relative; overflow:hidden; border:1px solid #24666d; border-radius:10px; text-decoration:none; margin-top:.2rem !important; background:#06111b; }
+.solara-atlas__preview img { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; object-position:center; transition:transform .2s ease; }
+.solara-atlas__preview:hover img, .solara-atlas__preview:focus-visible img { transform:scale(1.025); }
+.solara-atlas__preview:focus-visible { outline:3px solid #ec935e; outline-offset:3px; }
+.solara-atlas__preview-label { position:absolute; right:.6rem; bottom:.6rem; padding:.35rem .65rem; border-radius:6px; background:rgba(11,29,41,.93); color:#f2c79d; font-size:.78rem; font-weight:600; }
+.solara-atlas__actions { display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; margin-top:auto; }
+.solara-atlas__actions a { margin-top:0 !important; }
+.solara-atlas__code-link { display:inline-flex; padding:.65rem .3rem; color:#f2c79d; text-decoration:underline; text-underline-offset:3px; font-weight:600; }
+.solara-atlas__code-link:hover { color:#ec935e; }
+@media(max-width:600px){.solara-atlas__actions{align-items:stretch;flex-direction:column}.solara-atlas__code-link{padding:.5rem 0}.solara-atlas__preview-label{font-size:.7rem}}
+
+/* Equal-height dashboard surfaces within each visual row. */
+.solara-dashboard--command { align-items: stretch; }
+.solara-dashboard--command > .solara-area-solar,
+.solara-dashboard--command > .solara-area-atlas,
+.solara-dashboard--command > .solara-area-about,
+.solara-dashboard--command > .solara-area-projects { height: 100%; min-height: 0; }
+.solara-dashboard--command > .solara-area-projects > .solara-expandable { height: 100%; }
+.solara-dashboard--command > .solara-entertainment-row { align-items: stretch; }
+.solara-entertainment-row > .solara-surface { height: 100%; min-height: 0; }
+/* Keep cards aligned even if their contents differ in length. */
+.solara-entertainment-row > .solara-area-playlists { align-self: stretch; }
+@media (max-width: 760px) {
+  .solara-dashboard--command > .solara-entertainment-row { align-items: start; }
+  .solara-entertainment-row > .solara-surface { height: auto; }
 }
-
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-
